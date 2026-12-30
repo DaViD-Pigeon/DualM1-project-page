@@ -1,6 +1,7 @@
 // Original vector illustrations, using the token colours of the paper.
 const headSVG = (content,box="0 0 24 24",extra="")=>'<svg '+extra+' viewBox="'+box+'" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
 const paths={
+ code:'<path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/>',
  copy:'<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/>',
  play:'<path d="M6.5 4.5Q6.5 2.6 8.5 3.7L20 11Q21.5 12 20 13L8.5 20.3Q6.5 21.4 6.5 19.5Z" stroke="none" fill="currentColor"/>',
  pause:'<path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/>',
