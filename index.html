@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Listen to PaceTTS and compare streaming speech systems as the same text arrives in real time. 20 Chinese and English examples across five schedules.">
+<title>PaceTTS · Anonymous submission · Robust Streaming Text-to-Speech</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/data.js"></script><script defer src="art.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#demos">Skip to audio demos</a>
+<header class="top"><div class="navwrap">
+  <a href="#home" class="brand"><img width="36" height="32" src="assets/mark.svg" alt="">PaceTTS</a>
+  <nav aria-label="Page sections"><a href="#home" aria-current="location">Home</a><a href="#demos">Demos</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+</div></header>
+<main>
+<section id="home" class="hero">
+  <div class="art" aria-hidden="true"><div id="leftArt"></div><div id="rightArt"></div></div>
+  <div class="intro">
+    <h1>Pace<span>TTS</span></h1>
+    <p class="title">Robust Streaming Text-to-Speech<br>with Asynchronous Dual-Stream Modeling</p>
+    <p class="review-note">Anonymous submission</p>
+    <div class="actions">
+      <a class="listen" href="#demos"><span data-icon="headphones"></span>Listen to demos</a>
+      <a href="#results"><span data-icon="table"></span>View results</a>
+    </div>
+  </div>
+</section>
+<section class="block demos" id="demos" aria-labelledby="demo-heading">
+  <h2 id="demo-heading">Streaming demos</h2>
+  <p class="dek">Watch text arrive in <strong class="blue">blue</strong> and speech take shape in <strong class="green">green</strong>. Switch voices on the same timeline.</p>
+  <div class="controls"><div class="switch" id="language" role="group" aria-label="Demo language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button></div>
+    <div id="schedules" role="group" aria-label="Text arrival schedule"></div>
+  </div>
+  <div class="stage" id="player">
+    <div class="stage-tabs"><div id="example" role="group" aria-label="Example"></div><button class="iconbutton" id="share" title="Copy a link to this demo" aria-label="Copy a link to this demo" data-icon="link"></button></div>
+    <div class="input">
+      <div class="input-top"><b><span data-icon="bubble"></span>Text input</b><span id="input-count"></span><div class="spacer"></div>
+      <label class="reveal"><input id="preview" type="checkbox"><span>Show full text</span></label></div>
+      <div id="transcript"></div>
+      <div class="text-meter"><div id="text-fill"></div></div>
+      <div id="input-note"></div>
+    </div>
+    <div class="transport">
+      <button id="play" class="play" aria-label="Play" data-icon="play"></button>
+      <button id="restart" class="iconbutton" data-icon="restart" title="Restart" aria-label="Restart"></button>
+      <div class="control-mid">
+        <div class="now"><strong id="now-name"></strong><span id="now-state"></span><span class="spacer"></span><span id="clock"></span></div>
+        <input type="range" id="position" min="0" value="0" step="0.01" max="1" aria-label="Seek in the selected recording">
+      </div>
+      <button id="jump" title="Seek to the first audio packet" class="skipwait"><span data-icon="skip"></span>First audio</button>
+      <select id="speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+    <div class="toolbar">
+      <div class="legend"><span><i class="text-tick"></i>Text</span><span><i class="played"></i>Played</span><span><i class="generated"></i>Generated</span><span><i class="wait"></i>Stall</span></div>
+      <div id="view" class="switch" role="group" aria-label="Model display"><button aria-pressed="true" data-mode="waves" data-icon="wave">Waveforms</button><button aria-pressed="false" data-mode="numbers" data-icon="table">Metrics</button></div>
+    </div>
+    <div class="race" id="race">
+      <div class="race-header"><span>Model</span><div class="timeline"><div class="axis" id="axis"></div><div id="arrivals" role="img" aria-label="Text arrival times"></div></div><div id="metrics-head"></div></div>
+      <div id="tracks"></div>
+    </div>
+    <div class="stage-foot"><span id="schedule-note"></span><a href="assets/demo-metrics.csv" download><span data-icon="download"></span>Demo scores</a></div>
+  </div>
+  <details class="explain"><summary>How to read the demos and metrics</summary>
+    <p>These 20 examples were selected for low PaceTTS transcription error and high audio quality. Each schedule has two English and two Chinese responses. The results section reports the full benchmark.</p>
+    <p>Play a row to hear that system. Select a different name to switch at the same elapsed time, or click a waveform to seek. The blue ticks above the waveforms mark text arrivals. Select a tick to jump to that fragment. Each waveform shows when audio was available and when it played. Initial waits and stalls remain in the recordings. <b>First audio</b> skips to the selected system’s first packet.</p>
+    <p>PaceTTS highlights spoken words using Qwen3 ForcedAligner. Word boundaries are approximate. The other systems show arriving text only. Systems with voice cloning use a shared reference for each case. X2Streaming-TTS, Qwen3-TTS + KELESS and Kyutai use preset voices.</p>
+    <p><b>CER / WER</b> measures transcription errors per Chinese character or English word. <b>SIM</b> measures speaker similarity using WavLM Large and is omitted for preset voices. <b>DNSMOS</b> estimates overall quality. <b>UTMOSv2</b> estimates naturalness. <b>TTFA</b> measures the delay from the first text fragment to the first audio packet. <b>Stall</b> is the total time spent waiting after speech starts. <b>SR</b> divides that time by the sum of stall and generated audio durations.</p>
+  </details>
+</section>
+<section class="block method" id="method" aria-labelledby="method-heading">
+  <h2 id="method-heading">How PaceTTS works</h2>
+  <div class="copy">
+    <p>Text generation and speech production follow inherently different rhythms. A voice agent can produce a whole phrase in the time it takes to speak a single word, then pause midway through a sentence.</p>
+    <p><b>PaceTTS</b> lets the synthesizer read ahead to plan its prosody. When new text stops arriving, a learned horizon gate decides whether the available context can support more speech. <b>StreamOPSD</b> trains the gate and the acoustic model on the system’s own generation trajectories.</p>
+  </div>
+  <div id="methods" class="switch" role="group" aria-label="Method figure"><button data-fig="1" aria-pressed="true">Overview</button><button data-fig="2" aria-pressed="false">Architecture</button><button data-fig="3" aria-pressed="false">StreamTTS-Eval</button></div>
+  <figure><a id="figlink" href="assets/figures/figure1.png" target="_blank" rel="noopener"><img id="methodfig" src="assets/figures/figure1.png" alt="Interleaved, synchronized and asynchronous text and speech streams" loading="lazy"></a><figcaption id="figcaption"></figcaption></figure>
+</section>
+<section class="block results" id="results" aria-labelledby="results-heading">
+  <h2 id="results-heading">Main results</h2>
+  <p class="dek" id="result-note"></p>
+  <div class="switch" role="group" id="bench" aria-label="Benchmark results">
+    <button data-table="en" aria-pressed="true">StreamTTS-Eval · EN</button><button data-table="zh" aria-pressed="false">StreamTTS-Eval · ZH</button><button data-table="seed" aria-pressed="false">SeedTTS-Eval</button>
+  </div>
+  <div class="table-wrap" id="table" tabindex="0"></div>
+  <p id="table-foot"></p>
+  <figure id="radar"><a href="assets/figures/figure4.png" target="_blank" rel="noopener"><img src="assets/figures/figure4.png" alt="PaceTTS, MiniCPM-o 4.5 Talker and VoXtream 2.1 across five schedules" loading="lazy"></a><figcaption>Seven metrics across all five English text arrival schedules. Larger radii indicate better performance.</figcaption></figure>
+</section>
+</main>
+<footer><a class="brand" href="#home"><img src="assets/mark.svg" width="26" height="25" alt="">PaceTTS</a><a href="#home">Back to top ↑</a></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>
