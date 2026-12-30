@@ -1,7 +1,8 @@
 'use strict'
 const $=id=>document.getElementById(id)
-const {cases,summary,seed}=window.PACE
+const {cases,summary,seed,references}=window.PACE
 const audio=$('audio')
+const refAudio=$('ref-audio'),refPosition=$('ref-position')
 const modelNames={pace:'PaceTTS',minicpm:'MiniCPM-o 4.5 Talker',cosyvoice2:'CosyVoice 2',cosyvoice3:'CosyVoice 3',moss:'MOSS-TTS-Realtime',keless:'Qwen3-TTS + KELESS',x2_idle360:'X2Streaming-TTS',voxtream:'VoXtream 2.1',kyutai:'Kyutai TTS 1.6B'}
 const families=['Real','Uniform','Alternating','Short Pause','Long Pause']
 const hints=[
@@ -56,6 +57,8 @@ function stop(){
   audio.pause()
 }
 function start(){
+  refAudio.pause()
+  if(audio.error)audio.load()
   if(audio.ended||seconds()*1000>=choice.ms-2)audio.currentTime=0
   const current=epoch
   playing=true;controls()
@@ -72,6 +75,51 @@ function seek(ms){
 function toggle(){
   if(!playing)return start()
   stop();controls();render()
+}
+// The prompt has its own clock. Listening to it preserves the comparison time.
+function renderReference(){
+  const duration=Number(refPosition.max)
+  const t=clamp(refAudio.currentTime,0,duration)
+  const active=!refAudio.paused&&!refAudio.ended&&!refAudio.error
+  const label=(active?'Pause':'Play')+' reference speech'
+  if($('ref-play').getAttribute('aria-label')!==label){
+    $('ref-play').setAttribute('aria-label',label)
+    $('ref-icon').innerHTML=icon(active?'pause':'play')
+  }
+  refPosition.value=t
+  refPosition.setAttribute('aria-valuetext',tick(t*1000)+' of '+tick(duration*1000))
+  $('ref-progress').style.setProperty('--unplayed',(100-100*t/duration)+'%')
+  $('ref-time').textContent=refAudio.error?'Retry':active&&refAudio.readyState<3?'Loading…':tick(t*1000)+' / '+tick(duration*1000)
+}
+function loadReference(){
+  const {file,peaks}=references[example.id]
+  refAudio.pause()
+  refAudio.src='assets/reference/'+file
+  refAudio.volume=audio.volume
+  refAudio.load()
+  $('ref-bars').setAttribute('d',peaks.map((p,i)=>'M'+(3*i+1.5)+' '+(13-p/2)+'v'+p).join(''))
+  renderReference()
+}
+$('ref-play').onclick=async()=>{
+  if(!refAudio.paused&&!refAudio.error){refAudio.pause();return}
+  stop();controls();render()
+  if(refAudio.error)refAudio.load()
+  if(refAudio.ended||refAudio.currentTime>=Number(refPosition.max))refAudio.currentTime=0
+  const selected=example
+  try{await refAudio.play()}
+  catch(error){
+    if(selected!==example||error.name==='AbortError')return
+    refAudio.pause()
+    notify('Could not play the reference. Press play to retry.')
+    renderReference()
+  }
+}
+refPosition.oninput=()=>{
+  refAudio.currentTime=Number(refPosition.value)
+  renderReference()
+}
+for(const event of ['play','pause','playing','waiting','timeupdate','loadedmetadata','seeked','ended','error']){
+  refAudio.addEventListener(event,renderReference)
 }
 function choose(tr,ms=0,play=false){
   const switched=choice!==tr
@@ -207,7 +255,7 @@ function render(){
   $('position').value=ms/1000
   $('position').style.setProperty('--progress',(100*ms/choice.ms)+'%')
   const stall=choice.gaps.find(([a,b])=>a<=ms&&ms<b)
-  const status=ended?'Finished':!playing?(ms>0?'Paused':'Ready'):ms<choice.first?'First audio in '+((choice.first-ms)/1000).toFixed(1)+' s':stall?'Playback stall':'Playing'
+  const status=ended?'Finished':!playing?(ms>0?'Paused':'Ready'):audio.readyState<3?'Loading audio…':ms<choice.first?'First audio in '+((choice.first-ms)/1000).toFixed(1)+' s':stall?'Playback stall':'Playing'
   if($('now-state').textContent!==status)$('now-state').textContent=status
   showText(ms)
   if(playing&&ms<example.arrival.at(-1)){
@@ -279,6 +327,7 @@ function loadDemo(update=true,voice='pace'){
   mark('language','lang',lang);mark('schedules','group',group)
   $('schedule-note').textContent=hints[group]+(group>=3?' Longest input gap '+(Math.max(...example.times.slice(1).map((x,i)=>x-example.times[i]))/1000).toFixed(2)+' s.':'')
   buildText();buildRows();choose(example.tracks.find(t=>t.model===voice)||example.tracks[0])
+  loadReference()
   if(update)setHash()
 }
 $('schedules').innerHTML=families.map((k,i)=>'<button data-group="'+i+'" title="'+hints[i]+'">'+scheduleIcons[i]+k+'</button>').join('')
@@ -310,7 +359,7 @@ audio.onloadedmetadata=()=>{audio.playbackRate=+$('speed').value;render()}
 audio.onseeked=render
 audio.onerror=()=>{if(choice&&audio.error){stop();controls();notify('Could not load this recording.')}}
 audio.onpause=()=>{if(playing&&audio.paused){stop();controls();render()}}
-audio.onplay=()=>{if(!playing&&!audio.paused){playing=true;controls();raf=requestAnimationFrame(loop)}}
+audio.onplay=()=>{if(!audio.paused)refAudio.pause();if(!playing&&!audio.paused){playing=true;controls();raf=requestAnimationFrame(loop)}}
 window.addEventListener('keydown',ev=>{
   if(ev.target!==document.body||ev.altKey||ev.ctrlKey||ev.metaKey)return
   const b=$('player').getBoundingClientRect()

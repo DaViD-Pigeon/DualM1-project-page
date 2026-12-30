@@ -39,7 +39,24 @@
     <div id="schedules" role="group" aria-label="Text arrival schedule"></div>
   </div>
   <div class="stage" id="player">
-    <div class="stage-tabs"><div id="example" role="group" aria-label="Example"></div><button class="iconbutton" id="share" title="Copy a link to this demo" aria-label="Copy a link to this demo" data-icon="link"></button></div>
+    <div class="stage-tabs">
+      <div id="example" role="group" aria-label="Example"></div>
+      <div class="ref-player" role="group" aria-label="PaceTTS reference speech">
+        <button id="ref-play" aria-label="Play reference speech" aria-controls="ref-audio" title="Play the voice prompt used by PaceTTS">
+          <span id="ref-icon" data-icon="play"></span>Reference speech
+        </button>
+        <div class="ref-wave">
+          <svg viewBox="0 0 144 26" preserveAspectRatio="none" aria-hidden="true">
+            <path id="ref-bars"></path>
+            <use href="#ref-bars" id="ref-progress"></use>
+          </svg>
+          <input id="ref-position" type="range" min="0" max="10" value="0" step="0.05" aria-label="Seek in reference speech">
+        </div>
+        <span id="ref-time">0:00 / 0:10</span>
+        <audio id="ref-audio" preload="none"></audio>
+      </div>
+      <button class="iconbutton" id="share" title="Copy a link to this demo" aria-label="Copy a link to this demo" data-icon="link"></button>
+    </div>
     <div class="input">
       <div class="input-top"><b><span data-icon="bubble"></span>Text input</b><span id="input-count"></span><div class="spacer"></div>
       <label class="reveal"><input id="preview" type="checkbox"><span>Show full text</span></label></div>
@@ -71,7 +88,8 @@
   <details class="explain"><summary>How to read the demos and metrics</summary>
     <p>These 20 examples were selected for low PaceTTS transcription error and high audio quality. Each schedule has two English and two Chinese responses. The results section reports the full benchmark.</p>
     <p>Play a row to hear that system. Select a different name to switch at the same elapsed time, or click a waveform to seek. The blue ticks above the waveforms mark text arrivals. Select a tick to jump to that fragment. Each waveform shows when audio was available and when it played. Initial waits and stalls remain in the recordings. <b>First audio</b> skips to the selected system’s first packet.</p>
-    <p>PaceTTS highlights spoken words using Qwen3 ForcedAligner. Word boundaries are approximate. The other systems show arriving text only. Systems with voice cloning use a shared reference for each case. X2Streaming-TTS, Qwen3-TTS + KELESS and Kyutai use preset voices.</p>
+    <p><b>Reference speech</b> plays the 10-second voice prompt used by PaceTTS. The speaker reads a different text. Play the reference and the model in turn to compare their voices. Each player keeps its own position.</p>
+    <p>PaceTTS highlights spoken words using Qwen3 ForcedAligner. Word boundaries are approximate. The other systems show arriving text only. Voice-cloning systems use the same source recording and may select different segments. X2Streaming-TTS, Qwen3-TTS + KELESS and Kyutai use preset voices.</p>
     <p><b>CER / WER</b> measures transcription errors per Chinese character or English word. <b>SIM</b> measures speaker similarity using WavLM Large and is omitted for preset voices. <b>DNSMOS</b> estimates overall quality. <b>UTMOSv2</b> estimates naturalness. <b>TTFA</b> measures the delay from the first text fragment to the first audio packet. <b>Stall</b> is the total time spent waiting after speech starts. <b>SR</b> divides that time by the sum of stall and generated audio durations.</p>
   </details>
 </section>
