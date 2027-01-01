@@ -17,6 +17,15 @@ const paths={
 }
 const icon=k=>headSVG(paths[k])
 document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
+// Both resource links use the project name shown in the hero.
+const projectName=encodeURIComponent(document.querySelector('.hero h1').textContent.trim())
+const codeLink=document.getElementById('code-link')
+const modelLink=document.getElementById('model-link')
+if(codeLink && modelLink){
+  codeLink.href=`https://anonymous.4open.science/r/${projectName}-${codeLink.dataset.repoId}/README.md`
+  modelLink.href=`https://huggingface.co/${projectName}/${projectName}`
+  codeLink.hidden=modelLink.hidden=false
+}
 const scheduleIcons=[
  '<path d="M9 7q0-5 5-5h12q4 0 4 5v9q0 5-5 5h-3" fill="white"/><path fill="#9dceff" d="M6 8h14q5 0 5 5v8q0 4-5 4h-7l-7 5 1-5q-5 0-5-5v-7q0-5 4-5Z"/><path stroke-width="3" d="M8 16h.2m5.5 0h.2m5.4 0h.2"/>',
  '<path fill="#86d7c6" d="M4 29 12 3h9l7 26Z"/><path d="M16 6v18M9 24h15M16 24 25 5"/><path fill="#ffc977" d="m20 9 6 3-2 5-6-3Z"/>',
